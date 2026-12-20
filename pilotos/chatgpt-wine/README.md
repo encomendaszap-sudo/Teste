@@ -6,7 +6,7 @@ O fluxo oficial para Windows usa um pacote MSIX. Este piloto verifica o pacote e
 
 ## Rodar localmente
 
-1. Obtenha o pacote x64 **26.1021.3705.0** listado no [manifesto do WinGet](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OpenAI/ChatGPT/26.1021.3705.0/OpenAI.ChatGPT.installer.yaml). Salve como `ChatGPT-x64.msix` nesta pasta (não adicione ao Git).
+1. Obtenha o pacote x64 **26.1215.2850.0** listado no [manifesto do WinGet](https://github.com/microsoft/winget-pkgs/blob/master/manifests/o/OpenAI/ChatGPT/26.1215.2850.0/OpenAI.ChatGPT.installer.yaml). Salve como `ChatGPT-x64.msix` nesta pasta (não adicione ao Git).
 2. Rode `docker compose config --quiet` e `docker compose run --rm --build teste`. O build baixa dependências do Debian; a execução não tem rede nem portas abertas.
 3. O teste só passa se uma janela com título ChatGPT aparecer em até 45 segundos. Mesmo com isso, será necessário um teste separado do login oficial antes de considerar o app funcional.
 
