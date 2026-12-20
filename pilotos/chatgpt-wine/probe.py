@@ -54,7 +54,7 @@ def probe():
             return "\n".join(p.read_text(errors="replace")[-6000:]
                              for p in (stdout, stderr, wrapper) if p.exists())
         with wrapper.open("wb") as console, subprocess.Popen(
-            ["/usr/lib/wine/wine64", "cmd", "/d", "/c", command],
+            [os.environ.get("PILOT_WINE_BIN", "/usr/lib/wine/wine64"), "cmd", "/d", "/c", command],
             cwd=executable.parent, stdout=console, stderr=subprocess.STDOUT,
         ) as app:
             try:
@@ -69,7 +69,20 @@ def probe():
                         return 1
                     for line in new:
                         if attempt >= 12 and re.search(r'"ChatGPT(?:[^"]*)"', line, re.IGNORECASE):
-                            print("Janela com título ChatGPT detectada; login e uso ainda não testados.")
+                            print("Janela com título ChatGPT detectada; login e uso ainda não testados.", flush=True)
+                            if os.environ.get("PILOT_KEEP_OPEN") == "1":
+                                target = pathlib.Path("/tmp/chatgpt-frame.png")
+                                temp = target.with_name("chatgpt-frame-next.png")
+                                while app.poll() is None:
+                                    shot = subprocess.run(["scrot", "--overwrite", str(temp)],
+                                                          timeout=8, capture_output=True)
+                                    if shot.returncode == 0 and temp.is_file():
+                                        temp.replace(target)
+                                    if failure.search(read_logs()):
+                                        print("O aplicativo relatou uma falha após a abertura.", flush=True)
+                                        return 1
+                                    time.sleep(3)
+                                return app.returncode or 0
                             return 0
                     if app.poll() is not None and app.returncode != 0:
                         print(read_logs()[-3500:])
@@ -79,7 +92,7 @@ def probe():
                 print("Nenhuma janela do ChatGPT confirmada em 55 s.")
                 return 1
             finally:
-                subprocess.run(["wineserver", "-k"], check=False, timeout=10)
+                subprocess.run([os.environ.get("PILOT_WINESERVER", "wineserver"), "-k"], check=False, timeout=10)
 
 if __name__ == "__main__":
     home = pathlib.Path(tempfile.mkdtemp(prefix="wine-home-", dir="/tmp"))
