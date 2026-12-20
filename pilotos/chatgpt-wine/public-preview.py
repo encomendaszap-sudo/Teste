@@ -25,6 +25,7 @@ function refresh(){
 }
 setTimeout(refresh,2500);
 </script></html>""".encode()
+VERIFIED_FRAME = Path("/run/verified-frame/frame.png")
 FRAME = Path("/tmp/piloto.png")
 NEXT = Path("/tmp/piloto-proximo.png")
 
@@ -41,8 +42,11 @@ class Preview(BaseHTTPRequestHandler):
         path = self.path.partition("?")[0]
         if path in ("/", "/vnc.html"):
             payload, content = HTML, "text/html; charset=utf-8"
-        elif path == "/tela.png" and FRAME.is_file():
-            payload, content = FRAME.read_bytes(), "image/png"
+            if VERIFIED_FRAME.is_file():
+                payload = HTML.decode().replace("O aplicativo ChatGPT ainda não foi instalado.", "Captura da janela real do ChatGPT Desktop no Wine, sem conta conectada. Os botões da imagem não são clicáveis.").encode()
+        elif path == "/tela.png" and (VERIFIED_FRAME.is_file() or FRAME.is_file()):
+            source = VERIFIED_FRAME if VERIFIED_FRAME.is_file() else FRAME
+            payload, content = source.read_bytes(), "image/png"
         else:
             self.send_error(404)
             return
