@@ -40,20 +40,43 @@ def probe():
         if not executable.is_file():
             raise SystemExit("Executável oficial não encontrado no pacote.")
         before = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-        with subprocess.Popen(["/usr/lib/wine/wine64", str(executable)], cwd=executable.parent) as app:
+        logdir = pathlib.Path(os.environ["HOME"])
+        stdout = logdir / "chatgpt.stdout.log"
+        stderr = logdir / "chatgpt.stderr.log"
+        wrapper = logdir / "wine-launch.log"
+        def windows_path(p):
+            return "Z:" + str(p).replace("/", chr(92))
+        command = (windows_path(executable) + " > " + windows_path(stdout)
+                   + " 2> " + windows_path(stderr))
+        failure = re.compile(r"Failed to (?:run Electron|launch Electron|bootstrap)|Error: open EBADF",
+                             re.IGNORECASE)
+        def read_logs():
+            return "\n".join(p.read_text(errors="replace")[-6000:]
+                             for p in (stdout, stderr, wrapper) if p.exists())
+        with wrapper.open("wb") as console, subprocess.Popen(
+            ["/usr/lib/wine/wine64", "cmd", "/d", "/c", command],
+            cwd=executable.parent, stdout=console, stderr=subprocess.STDOUT,
+        ) as app:
             try:
-                for _ in range(45):
+                for attempt in range(55):
                     time.sleep(1)
                     tree = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
                     new = set(tree.splitlines()) - set(before.splitlines())
+                    logs = read_logs()
+                    if failure.search(logs):
+                        print(logs[-3500:])
+                        print("Falha de inicialização: janela de erro não conta como sucesso.")
+                        return 1
                     for line in new:
-                        if re.search(r'"ChatGPT(?:[^"]*)"', line, re.IGNORECASE):
+                        if attempt >= 12 and re.search(r'"ChatGPT(?:[^"]*)"', line, re.IGNORECASE):
                             print("Janela com título ChatGPT detectada; login e uso ainda não testados.")
                             return 0
                     if app.poll() is not None and app.returncode != 0:
+                        print(read_logs()[-3500:])
                         print(f"Wine encerrou com código {app.returncode}; nenhuma janela confirmada.")
                         return 1
-                print("Nenhuma janela do ChatGPT confirmada em 45 s.")
+                print(read_logs()[-3500:])
+                print("Nenhuma janela do ChatGPT confirmada em 55 s.")
                 return 1
             finally:
                 subprocess.run(["wineserver", "-k"], check=False, timeout=10)
