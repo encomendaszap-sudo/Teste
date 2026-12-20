@@ -2,6 +2,7 @@ name: chatgpt-wine-piloto
 services:
   teste:
     build: .
+    image: chatgpt-wine-piloto-teste:latest
     platform: linux/amd64
     network_mode: none
     cap_drop: [ALL]
@@ -15,6 +16,28 @@ services:
       - type: bind
         source: ./ChatGPT-x64.msix
         target: /input/ChatGPT-x64.msix
+        read_only: true
+        bind:
+          create_host_path: false
+
+  visual:
+    image: chatgpt-wine-piloto-teste:latest
+    profiles: [visual]
+    platform: linux/amd64
+    user: "${PILOT_UID:-10001}:${PILOT_GID:-10001}"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    read_only: true
+    entrypoint: ["xvfb-run","-a","-s","-screen 0 1024x768x24 -nolisten tcp","sh","/opt/chatgpt-wine/visual.sh"]
+    ports:
+      - "127.0.0.1:15990:5900"
+    tmpfs:
+      - /tmp:rw,exec,mode=1777,size=512m
+    volumes:
+      - type: bind
+        source: ./.vnc-password
+        target: /run/vnc-password
         read_only: true
         bind:
           create_host_path: false
