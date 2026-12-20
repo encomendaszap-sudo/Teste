@@ -1,0 +1,3 @@
+*.msix
+.env
+__pycache__/
