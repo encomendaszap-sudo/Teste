@@ -5,7 +5,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && useradd --create-home --uid 10001 tester
 RUN apt-get update && apt-get install -y --no-install-recommends novnc websockify \
     && rm -rf /var/lib/apt/lists/*
-COPY probe.py visual.sh /opt/chatgpt-wine/
+RUN apt-get update && apt-get install -y --no-install-recommends scrot \
+    && rm -rf /var/lib/apt/lists/*
+COPY probe.py visual.sh public-preview.py /opt/chatgpt-wine/
 COPY index.html /usr/share/novnc/index.html
 USER 10001:10001
 ENV HOME=/tmp XDG_CACHE_HOME=/tmp/cache XDG_CONFIG_HOME=/tmp/config WINEDEBUG=-all,+err WINEPREFIX=/tmp/wine-prefix WINEARCH=win64
