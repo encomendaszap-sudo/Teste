@@ -1,4 +1,5 @@
 import hashlib
+import os
 import pathlib
 import re
 import subprocess
@@ -58,6 +59,10 @@ def probe():
                 subprocess.run(["wineserver", "-k"], check=False, timeout=10)
 
 if __name__ == "__main__":
+    home = pathlib.Path(tempfile.mkdtemp(prefix="wine-home-", dir="/tmp"))
+    os.environ.update(HOME=str(home), WINEPREFIX=str(home / ".wine"),
+                      XDG_CACHE_HOME=str(home / ".cache"),
+                      XDG_CONFIG_HOME=str(home / ".config"))
     with subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as wm:
         try:
             raise SystemExit(probe())
