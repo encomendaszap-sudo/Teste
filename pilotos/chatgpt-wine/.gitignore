@@ -1,3 +1,4 @@
 *.msix
 .env
 __pycache__/
+.vnc-password
