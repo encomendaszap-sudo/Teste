@@ -31,7 +31,7 @@ services:
     read_only: true
     entrypoint: ["xvfb-run","-a","-s","-screen 0 1024x768x24 -nolisten tcp","sh","/opt/chatgpt-wine/visual.sh"]
     ports:
-      - "127.0.0.1:15990:5900"
+      - "127.0.0.1:16080:6080"
     tmpfs:
       - /tmp:rw,exec,mode=1777,size=512m
     volumes:
