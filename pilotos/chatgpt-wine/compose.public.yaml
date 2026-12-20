@@ -1,0 +1,29 @@
+# Public view-only preview. Never map this service to a session carrying credentials.
+services:
+  public-preview:
+    image: chatgpt-wine-piloto-teste:latest
+    platform: linux/amd64
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    read_only: true
+    pids_limit: 80
+    mem_limit: 256m
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=128m
+    ports:
+      - "127.0.0.1:16081:6080"
+    entrypoint:
+      - xvfb-run
+      - -a
+      - -s
+      - "-screen 0 1024x768x24 -nolisten tcp"
+      - sh
+      - -ec
+      - |
+        openbox >/tmp/openbox.log 2>&1 &
+        xmessage -center -title "Piloto Wine Dotas" "Openbox + Wine em Docker. Visualização pública de teste. O aplicativo ChatGPT ainda não está instalado." &
+        x11vnc -norc -display "$$DISPLAY" -auth "$$XAUTHORITY" -rfbport 5900 -localhost -viewonly -nopw -forever -shared &
+        exec websockify --web=/usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900
