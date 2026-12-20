@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 SOURCE = pathlib.Path("/input/ChatGPT-x64.msix")
-EXPECTED = "0024ecd081b1187c51de45e983dc3e0bfb3b923faea7526ef2233c9ec8e8b7ac"
+EXPECTED = "c784cd8f3c195f21e593a54f6b918727a4b257af7b148655e08d5ada595d0bf4"
 
 def probe():
     with SOURCE.open("rb") as handle:
@@ -40,7 +40,7 @@ def probe():
         if not executable.is_file():
             raise SystemExit("Executável oficial não encontrado no pacote.")
         before = subprocess.check_output(["xwininfo", "-root", "-tree"], text=True)
-        with subprocess.Popen(["wine", str(executable)], cwd=executable.parent) as app:
+        with subprocess.Popen(["/usr/lib/wine/wine64", str(executable)], cwd=executable.parent) as app:
             try:
                 for _ in range(45):
                     time.sleep(1)
