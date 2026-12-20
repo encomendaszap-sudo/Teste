@@ -25,5 +25,4 @@ services:
       - |
         openbox >/tmp/openbox.log 2>&1 &
         xmessage -center -title "Piloto Wine Dotas" "Openbox + Wine em Docker. Visualização pública de teste. O aplicativo ChatGPT ainda não está instalado." &
-        x11vnc -norc -display "$$DISPLAY" -auth "$$XAUTHORITY" -rfbport 5900 -localhost -viewonly -nopw -forever -shared &
-        exec websockify --web=/usr/share/novnc 0.0.0.0:6080 127.0.0.1:5900
+        exec python3 /opt/chatgpt-wine/public-preview.py
