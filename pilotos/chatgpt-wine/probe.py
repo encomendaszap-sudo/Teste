@@ -58,4 +58,8 @@ def probe():
                 subprocess.run(["wineserver", "-k"], check=False, timeout=10)
 
 if __name__ == "__main__":
-    raise SystemExit(probe())
+    with subprocess.Popen(["openbox"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as wm:
+        try:
+            raise SystemExit(probe())
+        finally:
+            wm.terminate()
