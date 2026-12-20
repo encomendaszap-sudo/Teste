@@ -1,8 +1,10 @@
 FROM debian:13-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    wine wine64 xvfb xauth x11-utils openbox x11vnc xterm novnc websockify fonts-liberation python3-minimal \
+    wine wine64 xvfb xauth x11-utils openbox x11vnc xterm fonts-liberation python3-minimal \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --uid 10001 tester
+RUN apt-get update && apt-get install -y --no-install-recommends novnc websockify \
+    && rm -rf /var/lib/apt/lists/*
 COPY probe.py visual.sh /opt/chatgpt-wine/
 COPY index.html /usr/share/novnc/index.html
 USER 10001:10001
