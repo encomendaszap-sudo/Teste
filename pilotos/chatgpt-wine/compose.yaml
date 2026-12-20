@@ -1,0 +1,20 @@
+name: chatgpt-wine-piloto
+services:
+  teste:
+    build: .
+    platform: linux/amd64
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    read_only: true
+    shm_size: 256m
+    tmpfs:
+      - /tmp:rw,exec,mode=1777,size=3g
+    volumes:
+      - type: bind
+        source: ./ChatGPT-x64.msix
+        target: /input/ChatGPT-x64.msix
+        read_only: true
+        bind:
+          create_host_path: false
