@@ -11,6 +11,13 @@ services:
     pids_limit: 80
     mem_limit: 256m
     restart: unless-stopped
+    volumes:
+      - type: bind
+        source: ./verified-frame
+        target: /run/verified-frame
+        read_only: true
+        bind:
+          create_host_path: false
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,mode=1777,size=128m
     ports:
