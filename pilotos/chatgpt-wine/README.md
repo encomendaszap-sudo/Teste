@@ -21,5 +21,9 @@ O Openbox roda dentro da tela virtual Xvfb, sem instalar um desktop no host. Par
 1. Execute como usuário não root: `export PILOT_UID="$(id -u)" PILOT_GID="$(id -g)"`.
 2. Crie uma senha VNC exclusiva localmente, sem enviá-la ao Git: `(umask 077; python3 -c 'import secrets; print(secrets.token_hex(4))' > .vnc-password)`. Não reutilize a senha de outra conta.
 3. Rode `docker compose build teste` e `docker compose --profile visual up -d visual`.
-4. Abra a porta **15990** com um cliente VNC no próprio host, ou faça um túnel com `ssh -N -L 15990:127.0.0.1:15990 usuario@host` e conecte o cliente ao endereço `127.0.0.1`, porta `15990`. Use a senha do arquivo local. Não exponha a porta do VNC externamente.
+4. Abra `http://127.0.0.1:16080/` no próprio host. De outro dispositivo, use um túnel SSH (`ssh -N -L 16080:127.0.0.1:16080 usuario@host`) e abra o mesmo endereço no seu navegador. Use a senha do arquivo local.
 5. Encerre com `docker compose --profile visual stop visual`. O painel visual mostra um terminal de teste, não o ChatGPT; a prova de abertura do app continua no serviço isolado `teste`.
+
+### Domínio `chatgpt.dotas.site`
+
+Se usar Cloudflare Tunnel, só adicione a rota HTTP para `http://127.0.0.1:16080` depois de criar Cloudflare Access para o endereço, com política restrita a usuários autorizados. O conector deve estar no mesmo host do piloto. Teste de fora, sem sessão, que aparece a autenticação e que a tela não fica pública. A porta VNC não é publicada.
