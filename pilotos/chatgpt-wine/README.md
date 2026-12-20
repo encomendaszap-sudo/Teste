@@ -13,3 +13,13 @@ O fluxo oficial para Windows usa um pacote MSIX. Este piloto verifica o pacote e
 Se o servidor oficial retornar 403, não use mirrors: obtenha o pacote oficial em uma máquina que consiga baixá-lo ou atualize versão e checksum juntos com base no manifesto correspondente.
 
 Referências: [Windows oficial](https://learn.chatgpt.com/docs/windows/windows-app) e [WineHQ](https://www.winehq.org/about).
+
+## Interface visual leve (opcional)
+
+O Openbox roda dentro da tela virtual Xvfb, sem instalar um desktop no host. Para verificar só a interface, sem baixar o MSIX:
+
+1. Execute como usuário não root: `export PILOT_UID="$(id -u)" PILOT_GID="$(id -g)"`.
+2. Crie uma senha VNC exclusiva localmente, sem enviá-la ao Git: `(umask 077; python3 -c 'import secrets; print(secrets.token_hex(4))' > .vnc-password)`. Não reutilize a senha de outra conta.
+3. Rode `docker compose build teste` e `docker compose --profile visual up -d visual`.
+4. Abra a porta **15990** com um cliente VNC no próprio host, ou faça um túnel com `ssh -N -L 15990:127.0.0.1:15990 usuario@host` e conecte o cliente ao endereço `127.0.0.1`, porta `15990`. Use a senha do arquivo local. Não exponha a porta do VNC externamente.
+5. Encerre com `docker compose --profile visual stop visual`. O painel visual mostra um terminal de teste, não o ChatGPT; a prova de abertura do app continua no serviço isolado `teste`.
