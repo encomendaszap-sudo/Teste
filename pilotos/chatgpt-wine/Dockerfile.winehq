@@ -1,0 +1,14 @@
+FROM chatgpt-wine-piloto-teste:latest
+USER root
+RUN dpkg --add-architecture i386 \
+    && python3 -c 'from urllib.request import urlretrieve; urlretrieve("https://dl.winehq.org/wine-builds/winehq.key","/etc/apt/keyrings/winehq-archive.asc")' \
+    && printf '%s\n' 'deb [arch=amd64,i386 signed-by=/etc/apt/keyrings/winehq-archive.asc] https://dl.winehq.org/wine-builds/debian trixie main' > /etc/apt/sources.list.d/winehq.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends wine-devel=12.0~rc3~trixie-1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && /opt/wine-devel/bin/wine --version
+ENV PATH="/opt/wine-devel/bin:${PATH}" \
+    PILOT_WINE_BIN=/opt/wine-devel/bin/wine \
+    PILOT_WINESERVER=/opt/wine-devel/bin/wineserver \
+    WINESERVER=/opt/wine-devel/bin/wineserver
+USER 10001:10001
